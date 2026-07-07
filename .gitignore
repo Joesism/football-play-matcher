@@ -1,0 +1,31 @@
+# Entorno virtual
+venv/
+
+# Videos descargados
+data/raw_videos/
+
+# Índice FAISS (se regenrea con build_database.py)
+data/index/jugadas.index
+data/index/jugadas_meta.json
+
+# Variable de entorno y API keys
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo 
+.pytest_cache/
+
+# Node y frontend
+fronted/node_modules/
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db 
+Desktop.ini 
+
+#YOLOv8 modelo descargado
+*.pt 
