@@ -1,6 +1,6 @@
 import cv2
 
-def extraer_frames(ruta_video, fps=2, segundo_inicio=0, segundo_fin=None):
+def extraer_frames(ruta_video, fps=15, segundo_inicio=0, segundo_fin=None):
     """
     Extrae fotogramas de un video a una tasa de 'fps' frames por segundo,
     toma como referencia el punto de inicio y fin con segundo_inicio y segundo_fin.

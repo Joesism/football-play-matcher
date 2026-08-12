@@ -31,7 +31,7 @@ async def buscar_jugada(
         
     # Pipeline completo
     frames = extraer_frames(ruta_tmp)
-    detecciones = detectar_jugadores(frames)
+    detecciones, contexto = detectar_jugadores(frames)
     vector = posiciones_a_vector(detecciones)
     resultados = buscar_jugadas_similares(vector, tolerancia)
     

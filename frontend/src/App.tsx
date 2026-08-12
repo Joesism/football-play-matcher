@@ -555,7 +555,22 @@ function ResultCard({ r, delay }) {
       <div className="mini-field"><MiniField /></div>
       <div className="result-info">
         <div className="result-titulo">{r.titulo}</div>
-        <div className="result-liga">{r.liga} &middot; {r.plataforma}</div>
+        <div className="result-liga">
+  {r.liga} &middot; {r.plataforma}
+  {r.estado === "verificado_auto" && (
+    <span style={{
+      marginLeft: "8px",
+      fontSize: "10px",
+      padding: "2px 8px",
+      borderRadius: "10px",
+      background: "rgba(0,230,118,0.1)",
+      color: "#00E676",
+      fontWeight: 600,
+      letterSpacing: "1px",
+      textTransform: "uppercase"
+    }}>✓ verificado</span>
+  )}
+</div>
       </div>
       <a href={r.link} target="_blank" rel="noreferrer" className="result-link">
         Ver jugada →

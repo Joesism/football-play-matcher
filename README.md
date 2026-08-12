@@ -96,7 +96,7 @@ Frontend disponible en `http://localhost:5173`.
 
 ## Agregar jugadas reales a la base de datos
 
-Edita `videos_queue.json` con URLs de YouTube y rangos de tiempo:
+Edita y sube framgentos de videos con `videos_queue.json` con URLs de YouTube y rangos de tiempo:
 
 ```json
 [

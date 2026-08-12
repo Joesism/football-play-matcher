@@ -1,0 +1,9 @@
+ultralytics==8.4.33
+faiss-cpu==1.13.2
+fastapi==0.135.3
+uvicorn==0.42.0
+opencv-python==4.13.0.92
+numpy==2.4.4
+python-multipart==0.0.22
+python-dotenv==1.2.2
+ultralytics-thop==2.0.18
