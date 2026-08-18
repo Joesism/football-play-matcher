@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 import random
 from ultralytics import YOLO
+from pipeline.field_mapper import FieldMapper
 
 model = YOLO("yolov8n.pt")
 
@@ -125,6 +126,9 @@ def detectar_jugadores(frames):
             "Verifica el fragmento seleccionado o intenta nuevamente"
         )
         
+    # Iniciar el mapper, lo que permite que podemos hacer el mapa cada vez que detecte un nuevo ID
+    mapper = FieldMapper(titulo="Sintitulo")
+        
     # Filtro 2 — contexto YOLO
     contexto = verificar_contexto_futbol(frames)
     if contexto["estado"] == "rechazado_auto":
@@ -133,7 +137,7 @@ def detectar_jugadores(frames):
         )
     resultados = []
     
-    for frame in frames:
+    for i, frame in enumerate(frames):
         r = model.track(frame, persist=True, verbose=False, classes=[PERSONA], imgsz=1280,conf=0.15)
         jugadores = []
         
@@ -144,11 +148,16 @@ def detectar_jugadores(frames):
                     "x": float(box[0]),
                     "y": float(box[1])
                 })
+        
+        # Actualizar mapa solo si hay IDs nuevos
+        mapper.procesar_frame(i, jugadores)
+        
         # Script para verificar si los ids se repiten    
         ids = [j["id"] for j in jugadores]
         print(f"Frame {len(resultados):02d}: {len(jugadores)} jugadores, IDs: {ids}")
              
         resultados.append(jugadores)
     
+    mapper.cerrar()
     print(f"Detección completa: {len(resultados)} frame procesados.")
     return resultados, contexto

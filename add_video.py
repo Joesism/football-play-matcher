@@ -13,13 +13,30 @@ INDEX_PATH = "data/index/jugadas.index"
 META_PATH = "data/index/jugadas_meta.json"
 VIDEOS_PATH = "data/raw_videos/"
 
+def es_url(texto):
+    return texto.startswith("http://") or texto.startswith("https://")
+
+def copiar_video_local(ruta_origen, output_path):
+    """Copia un video local a la carpeta de raw_videos."""
+    import shutil
+    nombre = os.path.basename(ruta_origen)
+    # Quitar extensión para usar como video_id
+    video_id = os.path.splitext(nombre)[0].replace(" ", "_")
+    ruta_destino = os.path.join(output_path, nombre)
+    shutil.copy2(ruta_origen, ruta_destino)
+    titulo = video_id
+    duracion = 0  # opcional: podrías calcularla con cv2
+    return ruta_destino, video_id, titulo, duracion
+
 def descargar_video(url, output_path):
     """Descarga el video de YouTube y retorna la ruta del archivo."""
     ydl_opts = {
-        "format": "mp4[height<=720]/best[ext=mp4]/best",
+        "format": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
         "outtmpl": output_path + "%(id)s.%(ext)s",
         "quiet": True,
         "no_warnings": True,
+        "cookiefile": "cookies.txt",
+        "merge_output_format": "mp4",
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=True)
@@ -60,6 +77,7 @@ def procesar_video(ruta_video, segundo_inicio=0, segundo_fin=None):
     return vector, contexto
 
 
+
 def agregar_al_indice(vector, meta):
     """Agrega un nuevo vector al índice FAISS existente."""
     # Cargar índice existente
@@ -80,7 +98,7 @@ def agregar_al_indice(vector, meta):
     print(f"  Índice actualizado: {index.ntotal} jugadas totales.")
 
 
-def add_video(url, liga, gol, segundo_inicio=0, segundo_fin=None, plataforma="YouTube"):
+def add_video(url, liga, gol, segundo_inicio=0, segundo_fin=None, plataforma="YouTube", link_youtube=None):
     """
     Función principal. Le das la URL y los metadatos
     y hace todo el proceso automáticamente.
@@ -92,6 +110,7 @@ def add_video(url, liga, gol, segundo_inicio=0, segundo_fin=None, plataforma="Yo
     - segundo_inicio: segundo donde empieza la jugada en el video
     - plataforma: "YouTube", "ESPN", etc.
     """
+    
     print(f"\n{'='*50}")
     print(f"Procesando: {url}")
     print(f"{'='*50}")
@@ -100,11 +119,21 @@ def add_video(url, liga, gol, segundo_inicio=0, segundo_fin=None, plataforma="Yo
 
     # 1. Descargar
     print("Paso 1/4 — Descargando video...")
-    ruta, video_id, titulo, duracion = descargar_video(url, VIDEOS_PATH)
-    print(f"  Descargado: {titulo}")
-
-    # Construir link con timestamp exacto
-    link = f"https://youtube.com/watch?v={video_id}&t={segundo_inicio}s"
+    if es_url(url):
+        ruta, video_id, titulo, duracion = descargar_video(url, VIDEOS_PATH)
+        # Construir link con timestamp exacto
+        link = f"https://youtube.com/watch?v={video_id}&t={segundo_inicio}s"
+        print(f"  Descargado: {titulo}")  
+    
+    else:
+    # Es una ruta local
+        ruta, video_id, titulo, duracion = copiar_video_local(url, VIDEOS_PATH)
+        link = f"archivo_local:{video_id}"
+        
+    if link_youtube:
+        link = f"{link_youtube}&t={segundo_inicio}s"
+    
+    print(f"  Video listo: {titulo}")
 
     # 2. Procesar con pipeline
     print("Paso 2/4 — Analizando con YOLOv8...")
@@ -158,6 +187,7 @@ def procesar_queue(ruta_json="videos_queue.json"):
         url = video["url"]
         liga = video["liga"]
         plataforma = video.get("plataforma", "YouTube")
+        link_youtube = video.get("link_youtube", None)
         
         for jugada in video["jugadas"]:
             inicio = tiempo_a_segundos(str(jugada["inicio"]))

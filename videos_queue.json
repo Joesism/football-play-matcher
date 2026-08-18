@@ -1,9 +1,12 @@
+
 [
-    {
-        "url": "https://www.youtube.com/watch?v=zFek03eyHUQ",
-        "liga": "Copa Mundial 2026",
-        "plataforma": "Youtube",
-        "jugadas": [
-        ]
-    }
+  {
+    "url": "C:\\Users\\usuario\\mi_jugada.mp4",
+    "liga": "Primera Division Argentina",
+    "link_youtube": "https://www.youtube.com/watch?v=aiQ8N0RHIWw",
+    "plataforma": "YouTube",
+    "jugadas": [
+      { "inicio": "0:01", "fin": "0:18", "gol": false }
+    ]
+  }
 ]
